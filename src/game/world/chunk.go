@@ -3,8 +3,8 @@ package world
 import (
 	"fmt"
 
-	"github.com/StoneTrench/CovarexEngine/engine/systems/ecs"
-	"github.com/StoneTrench/go-mat-lib/vec"
+	. "github.com/StoneTrench/CVXmcClone/src/game/gametypes"
+	. "github.com/StoneTrench/CovarexEngine/engine/core/math/vector"
 )
 
 type Chunk struct {
@@ -13,22 +13,16 @@ type Chunk struct {
 	// chunk was always there.
 	IsGenerated bool
 	Blocks      [CHUNK_VOLUME]BlockId
-	Entities    map[ecs.EntityRef]struct{}
 }
 
-func CreateChunk() *Chunk {
+func NewChunk() *Chunk {
 	return &Chunk{
 		IsGenerated: false,
 		Blocks:      [CHUNK_VOLUME]BlockId{},
-		Entities:    make(map[ecs.EntityRef]struct{}),
 	}
 }
-
-func (c *Chunk) SetBlock(local_pos vec.Vector3I, id BlockId) error {
-	if c == nil {
-		return fmt.Errorf("nil chunk")
-	}
-	i := LocalToIndex(local_pos)
+func (c *Chunk) SetBlock(local_pos Vec3[int32], id BlockId) error {
+	i := Vec3ToIndex(local_pos, CHUNK_SIZE_Z, CHUNK_LAYER_XZ)
 	if i < 0 || i >= CHUNK_VOLUME {
 		return fmt.Errorf("outside the bounds of the chunk")
 	}
@@ -36,37 +30,11 @@ func (c *Chunk) SetBlock(local_pos vec.Vector3I, id BlockId) error {
 	c.Blocks[i] = id
 	return nil
 }
-func (c *Chunk) GetBlock(local_pos vec.Vector3I) (BlockId, error) {
-	if c == nil {
-		return 0, fmt.Errorf("nil chunk")
-	}
-	i := LocalToIndex(local_pos)
+func (c *Chunk) GetBlock(local_pos Vec3[int32]) (BlockId, error) {
+	i := Vec3ToIndex(local_pos, CHUNK_SIZE_Z, CHUNK_LAYER_XZ)
 	if i < 0 || i >= CHUNK_VOLUME {
 		return 0, fmt.Errorf("outside the bounds of the chunk")
 	}
 
 	return c.Blocks[i], nil
-}
-
-func (c *Chunk) AddEntity(id ecs.EntityRef) error {
-	if c == nil {
-		return fmt.Errorf("nil chunk")
-	}
-	if _, ok := c.Entities[id]; ok {
-		return fmt.Errorf("entity %v already in chunk", id)
-	}
-
-	c.Entities[id] = struct{}{}
-	return nil
-}
-func (c *Chunk) RemoveEntity(id ecs.EntityRef) error {
-	if c == nil {
-		return fmt.Errorf("nil chunk")
-	}
-
-	if _, ok := c.Entities[id]; !ok {
-		return fmt.Errorf("entity %v not in chunk", id)
-	}
-	delete(c.Entities, id)
-	return nil
 }
