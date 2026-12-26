@@ -1,50 +1,41 @@
 package generation
 
 import (
-	"github.com/StoneTrench/CovarexEngine/engine/core/async"
-	"github.com/StoneTrench/CovarexEngine/engine/resources"
+	"context"
+
+	"github.com/StoneTrench/CVXmcClone/src/game/generation/fastnoise"
 	"github.com/StoneTrench/CVXmcClone/src/game/world"
-	"github.com/StoneTrench/go-mat-lib/vec"
+	"github.com/StoneTrench/CovarexEngine/engine/core/events"
+	. "github.com/StoneTrench/CovarexEngine/engine/core/math/vector"
+	"github.com/StoneTrench/CovarexEngine/engine/systems/workers"
 )
 
-type Program struct {
-	Phases        []Phase
-	BlockRegistry *resources.Registry[world.BlockType, world.BlockId]
-}
-type IPhaseResult interface {
-	SetBlock(local_pos vec.Vector3I, id world.BlockId) error
-	GetBlock(local_pos vec.Vector3I) (world.BlockId, error)
-}
+type Generator struct {
+	Pool  *workers.Pool
+	Level *world.Level
 
-type Phase func(i int, r PhaseRuntime) world.Chunk
-
-type PhaseRuntime struct {
-	ChunkPos    vec.Vector3[int32]
-	ChunkOffset vec.Vector3[int32]
-
-	Results []world.Chunk
-	Program *Program
+	HeightmapNoise *fastnoise.State[float32]
+	SignalDone     events.Signal[Vec3[int32]]
+	SignalError    events.Signal[error]
 }
 
-func (r *PhaseRuntime) LookupId(ident string) world.BlockId {
-	return r.Program.BlockRegistry.GetIdPanic(ident)
+func NewGenerator(ctx context.Context, level *world.Level, seed int, wrkr_count uint, on_error func(error)) (*Generator, error) {
+	g := new(Generator)
+	g.Pool = workers.NewPool(ctx, wrkr_count, 0)
+	g.Pool.SignalError.Link(&g.SignalError)
+	g.Level = level
+	g.HeightmapNoise = fastnoise.New[float32]()
+	g.HeightmapNoise.Seed = seed
+	g.HeightmapNoise.Octaves = 4
+
+	return g, nil
 }
-
-func Execute(prog *Program, chunk_pos vec.Vector3[int32], last_phase int) *async.Future[world.Chunk] {
-	return async.NewFn(func() (world.Chunk, error) {
-		r := PhaseRuntime{}
-		r.Program = prog
-		r.ChunkPos = chunk_pos
-		r.ChunkOffset = world.ChunkToWorld(chunk_pos)
-		r.Results = make([]world.Chunk, len(prog.Phases))
-
-		n := max(0, min(len(prog.Phases), last_phase+1))
-
-		for i := range n {
-			phase := prog.Phases[i]
-			r.Results[i] = phase(i, r)
-		}
-
-		return r.Results[n-1], nil
+func (g *Generator) Close(ctx context.Context) error {
+	g.Pool.CloseImmediate()
+	return nil
+}
+func (g *Generator) Submit(chunk_pos Vec3[int32]) error {
+	return g.Pool.Submit(func(ctx context.Context, worker uint) error {
+		return GenerateChunk(ctx, worker, g, chunk_pos, g.Level.GetOrCreateChunk(chunk_pos))
 	})
 }
