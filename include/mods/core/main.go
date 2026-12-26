@@ -6,7 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	eb "github.com/StoneTrench/CVXmcClone/bindings/go/guest"
+	env "github.com/StoneTrench/CVXmcClone/bindings/go/guest/env"
+	eb "github.com/StoneTrench/CVXmcClone/bindings/go/guest/resources"
 )
 
 func ToError(s *string) error {
@@ -16,37 +17,37 @@ func ToError(s *string) error {
 	return nil
 }
 
-func RegBlock(name string, r, g, b, a uint8, sld eb.BlockKind) {
-	namespace, err := eb.RegAddBlock(eb.BlockType{
-		Name:  name,
-		Color: eb.ColorU8{R: r, G: g, B: b, A: a},
-		Kind:  sld,
-	})
+func RegBlock(name string, r, g, b, a uint8, sld bool) {
+	res, err := eb.RegAddBlock(eb.BlockType{
+		Name:    name,
+		Color:   eb.Color{R: r, G: g, B: b, A: a},
+		IsSolid: sld,
+	}).Unpack()
 	if err != nil {
-		eb.LogError(ToError(err).Error())
+		env.LogError(err.Error())
 	} else {
-		eb.LogInfo(fmt.Sprintf("Registered block: %s", namespace))
+		env.LogInfo(fmt.Sprintf("Registered block: %s", res))
 	}
 }
 
 func init() {
-	eb.LogInfo("Module initialized!")
+	env.LogInfo("Module initialized!")
 
 	err := eb.AppendLang("en-us")
-	if err != nil {
-		eb.LogError(ToError(err).Error())
+	if err.IsSome() {
+		env.LogError(err.Value)
 	}
-	RegBlock("air", 255, 0, 255, 255, eb.E_Air)
-	RegBlock("stone", 128, 128, 128, 255, eb.E_Solid)
-	RegBlock("dirt", 255, 128, 128, 255, eb.E_Solid)
-	RegBlock("grass", 128, 255, 128, 255, eb.E_Solid)
+	RegBlock("air", 255, 0, 255, 255, false)
+	RegBlock("stone", 128, 128, 128, 255, true)
+	RegBlock("dirt", 255, 128, 128, 255, true)
+	RegBlock("grass", 128, 255, 128, 255, true)
 
-	RegBlock("water", 51, 102, 204, 180, eb.E_Liquid)
-	RegBlock("sand", 219, 205, 135, 255, eb.E_Solid)
-	RegBlock("snow", 240, 245, 255, 255, eb.E_Solid)
-	RegBlock("iron_ore", 168, 122, 90, 255, eb.E_Solid)
-	RegBlock("log", 102, 71, 43, 255, eb.E_Solid)
-	RegBlock("leaves", 58, 122, 47, 220, eb.E_Solid)
+	RegBlock("water", 51, 102, 204, 180, true)
+	RegBlock("sand", 219, 205, 135, 255, true)
+	RegBlock("snow", 240, 245, 255, 255, true)
+	RegBlock("iron_ore", 168, 122, 90, 255, true)
+	RegBlock("log", 102, 71, 43, 255, true)
+	RegBlock("leaves", 58, 122, 47, 220, true)
 }
 
 func main() {}
