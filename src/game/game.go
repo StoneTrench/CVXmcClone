@@ -11,7 +11,6 @@ import (
 	"github.com/StoneTrench/CVXmcClone/src/game/gametypes"
 	"github.com/StoneTrench/CVXmcClone/src/game/generation"
 	"github.com/StoneTrench/CVXmcClone/src/game/world"
-	"github.com/StoneTrench/CovarexEngine/engine/core/log"
 	"github.com/StoneTrench/CovarexEngine/engine/platform"
 	"github.com/tetratelabs/wazero"
 )
@@ -21,17 +20,12 @@ var ChunkGen *generation.Generator
 var CTX context.Context
 var WazRuntime wazero.Runtime
 
-func Init(fsys fs.FS) error {
-	err := log.InitDefault(fsys, "logs", "latest.log")
-	if err != nil {
-		return err
-	}
-
-	slog.Info(platform.GetApplicationLabel())
+func Init(fsys fs.FS, log *slog.Logger) error {
+	log.Info(platform.GetApplicationLabel())
 
 	coll, err := LoadModHeaders(fsys)
 	if err != nil {
-		slog.Error(err.Error())
+		log.Error(err.Error())
 		return err
 	}
 
@@ -39,42 +33,26 @@ func Init(fsys fs.FS) error {
 	WazRuntime = wazero.NewRuntime(CTX)
 	err = load_api(fsys, CTX, WazRuntime, coll)
 	if err != nil {
-		slog.Error(err.Error())
+		log.Error(err.Error())
 	}
-	RegistryBlocks.RegisterPanic("engine", "unknown", gametypes.BlockType{
+	_, _, err = RegistryBlocks.Register("engine", "unknown", gametypes.BlockType{
 		IsSolid: true,
 		Color:   color.RGBA{248, 0, 248, 255},
 	})
+	if err != nil {
+		return err
+	}
 
 	err = LoadModWASM(fsys, coll, CTX, WazRuntime)
 	if err != nil {
-		slog.Error(err.Error())
-	}
-
-	err = RegistryBlocks.Freeze()
-	if err != nil {
-		slog.Error(err.Error())
-	}
-	_, _, _, err = RegistryBlocks.ApplyIdMap([]string{
-		"engine:unknown",
-		"me.stonetrench.core:air",
-		"me.stonetrench.core:stone",
-		"me.stonetrench.core:dirt",
-		"me.stonetrench.core:grass",
-		"me.stonetrench.core:water",
-		"me.stonetrench.core:iron_ore",
-		"me.stonetrench.core:leaves",
-		"me.stonetrench.core:log",
-		"me.stonetrench.core:sand",
-		"me.stonetrench.core:snow",
-	})
-	if err != nil {
-		slog.Error(err.Error())
+		log.Error(err.Error())
 	}
 
 	GameLevel = world.NewLevel()
-	ChunkGen, err = generation.NewGenerator(CTX, GameLevel, 1337, 32, func(err error) {
-		slog.Error(err.Error())
+	ChunkGen, err = generation.NewGenerator(CTX, GameLevel, 1337, 8, 1000)
+	ChunkGen.SignalError.Subscribe(func(err error) error {
+		log.Error(err.Error())
+		return nil
 	})
 	if err != nil {
 		return err
@@ -84,7 +62,7 @@ func Init(fsys fs.FS) error {
 }
 
 func Close() error {
-	err_list := []error{}
+	var err_list []error
 
 	if err := ChunkGen.Close(CTX); err != nil {
 		err_list = append(err_list, err)
