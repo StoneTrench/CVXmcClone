@@ -10,6 +10,8 @@ import (
 	eb "github.com/StoneTrench/CVXmcClone/bindings/go/guest/resources"
 )
 
+const ModuleId = "me.stonetrench.core"
+
 func ToError(s *string) error {
 	if s != nil {
 		return errors.New(*s)
@@ -18,10 +20,19 @@ func ToError(s *string) error {
 }
 
 func RegBlock(name string, r, g, b, a uint8, sld bool) {
+	textures := [6]string{
+		ModuleId + ":" + name,
+		ModuleId + ":" + name,
+		ModuleId + ":" + name,
+		ModuleId + ":" + name,
+		ModuleId + ":" + name,
+		ModuleId + ":" + name,
+	}
 	res, err := eb.RegAddBlock(eb.BlockType{
-		Name:    name,
-		Color:   eb.Color{R: r, G: g, B: b, A: a},
-		IsSolid: sld,
+		Name:     name,
+		Color:    eb.Color{R: r, G: g, B: b, A: a},
+		IsSolid:  sld,
+		Textures: textures,
 	}).Unpack()
 	if err != nil {
 		env.LogError(err.Error())
