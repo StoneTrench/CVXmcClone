@@ -61,18 +61,18 @@ func (l *Level) DeleteChunk(chunk_pos Vec3[int32]) {
 	delete(l.chunks, chunk_pos)
 }
 
-func (l *Level) SetBlock(level_pos Vec3[int32], id BlockId) error {
+func (l *Level) SetBlock(level_pos Vec3[int32], ident string) error {
 	chunk := l.GetChunk(WorldToChunk(level_pos))
 	if chunk == nil {
 		return fmt.Errorf("outside the bounds of the level")
 	}
 
-	return chunk.SetBlock(WorldToLocal(level_pos), id)
+	return chunk.SetBlock(WorldToLocal(level_pos), ident)
 }
-func (l *Level) GetBlock(level_pos Vec3[int32]) (BlockId, error) {
+func (l *Level) GetBlock(level_pos Vec3[int32]) (string, error) {
 	chunk := l.GetChunk(WorldToChunk(level_pos))
 	if chunk == nil {
-		return 0, fmt.Errorf("outside the bounds of the level")
+		return "", fmt.Errorf("outside the bounds of the level")
 	}
 	return chunk.GetBlock(WorldToLocal(level_pos))
 }
