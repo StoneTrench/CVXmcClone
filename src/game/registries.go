@@ -2,7 +2,7 @@ package game
 
 import (
 	"github.com/StoneTrench/CVXmcClone/src/game/gametypes"
-	"github.com/StoneTrench/CovarexEngine/engine/resources"
+	"github.com/StoneTrench/CovarexEngine/engine/resources/assets"
 )
 
-var RegistryBlocks = new(resources.Registry[gametypes.BlockType, gametypes.BlockId]).Init("blocks")
+var RegistryBlocks = assets.NewRegistry[gametypes.BlockType]("blocks")
