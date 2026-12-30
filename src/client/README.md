@@ -14,10 +14,10 @@ Z
 +X Right
 
 CCW Counter Clockwise (This is what I use)
-/-\
+/ \
 V /
 CW Clockwise (This is not what I use)
-/-\
+/ \
 \ V
 
       4 --- --- 7
