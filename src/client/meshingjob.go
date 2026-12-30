@@ -5,10 +5,10 @@ import (
 	"image/color"
 	"unsafe"
 
+	"github.com/StoneTrench/CVXmcClone/src/game"
 	. "github.com/StoneTrench/CVXmcClone/src/game/gametypes"
 	"github.com/StoneTrench/CVXmcClone/src/game/world"
 	. "github.com/StoneTrench/CovarexEngine/engine/core/math/vector"
-	"github.com/StoneTrench/CovarexEngine/engine/resources"
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -37,6 +37,16 @@ var VOXEL_UVS = [6]Vec2[float32]{
 	InitVec2[float32](1, 0), // 3
 	InitVec2[float32](0, 0), // 4
 	InitVec2[float32](0, 1), // 5
+}
+
+// [(0,0), (0, 1), (1, 1), (1, 0)]
+var FACE_UVS = [6][6]int32{
+	{1, 2, 3, 3, 0, 1}, // back
+	{1, 2, 3, 3, 0, 1}, // front
+	{1, 2, 3, 3, 0, 1}, // top
+	{1, 2, 3, 3, 0, 1}, // bottom
+	{1, 2, 3, 3, 0, 1}, // left
+	{1, 2, 3, 3, 0, 1}, // right
 }
 var COLOR_DIRECTION = [6]float32{
 	0.9,
@@ -71,7 +81,7 @@ func shadeColor(c color.RGBA, factor float32) color.RGBA {
 	return c
 }
 
-func meshChunk(level *world.Level, chunk_pos Vec3[int32], reg_blocks *resources.Registry[BlockType, BlockId]) (rl.Mesh, error) {
+func meshingJob(level *world.Level, chunk_pos Vec3[int32]) (rl.Mesh, error) {
 	var mesh rl.Mesh
 
 	count_vertex := int32(0)
@@ -92,8 +102,11 @@ func meshChunk(level *world.Level, chunk_pos Vec3[int32], reg_blocks *resources.
 			for z := range int32(CHUNK_SIZE_Z) {
 				local_pos := InitVec3(x, y, z)
 
-				block_id := chunk.Blocks[Vec3ToIndex(local_pos, CHUNK_SIZE_Z, CHUNK_LAYER_XZ)]
-				block_type, err := reg_blocks.GetById(block_id)
+				block_id, err := chunk.GetBlock(local_pos)
+				if err != nil {
+					return mesh, fmt.Errorf("failed to get block for mesh: %w", err)
+				}
+				block_type, err := game.RegistryBlocks.GetByIdent(block_id)
 				if err != nil {
 					return mesh, fmt.Errorf("failed to get block type for mesh: %w", err)
 				}
@@ -108,7 +121,7 @@ func meshChunk(level *world.Level, chunk_pos Vec3[int32], reg_blocks *resources.
 						neigh_pos := local_pos.Add(neigh_array).Add(chunk_world_pos)
 						neigh_id, err := level.GetBlock(neigh_pos)
 						if err == nil {
-							neigh_type, err := reg_blocks.GetById(neigh_id)
+							neigh_type, err := game.RegistryBlocks.GetByIdent(neigh_id)
 							if err != nil {
 								return mesh, fmt.Errorf("failed to get neighbour block type for mesh: %w", err)
 							}
@@ -116,15 +129,20 @@ func meshChunk(level *world.Level, chunk_pos Vec3[int32], reg_blocks *resources.
 						}
 
 						if can_draw_face {
+							v_uv, err := RegistryTextures.GetByIdent(block_type.Textures[f])
+							if err != nil {
+								return mesh, fmt.Errorf("failed to get block texture %q: %w", block_type.Textures[f], err)
+							}
+
 							face_color := shadeColor(rl.White, COLOR_DIRECTION[f])
 							for v := range 6 {
 								vert := VOXEL_VERTICES[face[v]]
 								v_pos := CastVec3[float32](local_pos).Add(vert).Scale(OBJECT_VOXEL_SIZE)
-								v_uv := VOXEL_UVS[v]
-
 								arr_vertices = append(arr_vertices, v_pos.X, v_pos.Y, v_pos.Z)
 								arr_color = append(arr_color, face_color.R, face_color.G, face_color.B, face_color.A)
-								arr_uvs = append(arr_uvs, v_uv.X, v_uv.Y)
+
+								uv := v_uv[FACE_UVS[f][v]]
+								arr_uvs = append(arr_uvs, uv[0], uv[1])
 							}
 							count_vertex += 6
 							count_triangle += 2
