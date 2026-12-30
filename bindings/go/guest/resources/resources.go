@@ -101,11 +101,9 @@ func BufferReadString(buffer *[]byte) string {
 
 func BufferReadUsize(buffer *[]byte) uint32 { return BufferReadU32(buffer) }
 
-type BlockType struct{Name string;Color Color;IsSolid bool;Collision []Aabb;ModelIdentifier string};
+type BlockType struct{Name string;Color Color;IsSolid bool;Textures [6]string};
 
 type Color struct{R uint8;G uint8;B uint8;A uint8};
-
-type Aabb struct{Offset struct{X float32;Y float32;Z float32};Scale struct{X float32;Y float32;Z float32}};
 //go:wasmimport resources reg-add-block
 func wasmRegAddBlock(ip, ic, opp, ocp uint32);
 //go:wasmimport resources reg-get-block
@@ -128,49 +126,32 @@ t6:=t2.A;
 BufferWriteU8(t0, t6);
 t7:=block.IsSolid;
 BufferWriteBool(t0, t7);
-t8:=block.Collision;
-t11:=(uint32)(len(t8));
-BufferWriteUsize(t0, t11);
-for t10 := range t11 {
+t8:=block.Textures;
+for t10 := range 6 {
 t9:=t8[t10];
-t12:=t9.Offset;
-t13:=t12.X;
-BufferWriteF32(t0, t13);
-t14:=t12.Y;
-BufferWriteF32(t0, t14);
-t15:=t12.Z;
-BufferWriteF32(t0, t15);
-t16:=t9.Scale;
-t17:=t16.X;
-BufferWriteF32(t0, t17);
-t18:=t16.Y;
-BufferWriteF32(t0, t18);
-t19:=t16.Z;
-BufferWriteF32(t0, t19);
+BufferWriteString(t0, t9);
 }
-t20:=block.ModelIdentifier;
-BufferWriteString(t0, t20);
-t22:=(uint32)(len(*t0));
-var t21 uint32;
-if t22 != 0 {
-t21=(uint32)(uintptr(unsafe.Pointer(&((*t0)[0]))));
+t12:=(uint32)(len(*t0));
+var t11 uint32;
+if t12 != 0 {
+t11=(uint32)(uintptr(unsafe.Pointer(&((*t0)[0]))));
 }
-var t23 uint32;
-var t24 uint32;
-wasmRegAddBlock(t21,t22,(uint32)(uintptr(unsafe.Pointer(&t23))),(uint32)(uintptr(unsafe.Pointer(&t24))));
-t25:=new([]byte);
-WasmRegisterGuestBuffer(t25, t23, t24);
-t27:=BufferReadBool(t25);
-var t26 Result[string,string];
-t26.Flag = t27;
-if t27 {
-t28:=BufferReadString(t25);
-t26.Value = t28;
+var t13 uint32;
+var t14 uint32;
+wasmRegAddBlock(t11,t12,(uint32)(uintptr(unsafe.Pointer(&t13))),(uint32)(uintptr(unsafe.Pointer(&t14))));
+t15:=new([]byte);
+WasmRegisterGuestBuffer(t15, t13, t14);
+t17:=BufferReadBool(t15);
+var t16 Result[string,string];
+t16.Flag = t17;
+if t17 {
+t18:=BufferReadString(t15);
+t16.Value = t18;
 } else {
-t29:=BufferReadString(t25);
-t26.Value = t29;
+t19:=BufferReadString(t15);
+t16.Value = t19;
 }
-return t26;
+return t16;
 }
 
 func RegGetBlock(namespaceid string)(block Result[BlockType,string]) {
@@ -190,7 +171,7 @@ t7:=BufferReadBool(t5);
 var t6 Result[BlockType,string];
 t6.Flag = t7;
 if t7 {
-var t8 struct{Name string;Color Color;IsSolid bool;Collision []Aabb;ModelIdentifier string};
+var t8 struct{Name string;Color Color;IsSolid bool;Textures [6]string};
 t9:=BufferReadString(t5);
 t8.Name=t9;
 var t10 struct{R uint8;G uint8;B uint8;A uint8};
@@ -205,35 +186,16 @@ t10.A=t14;
 t8.Color=t10;
 t15:=BufferReadBool(t5);
 t8.IsSolid=t15;
-t19:=BufferReadUsize(t5);
-t16:=make([]Aabb,t19);
-for t18 := range t19 {
-var t17 struct{Offset struct{X float32;Y float32;Z float32};Scale struct{X float32;Y float32;Z float32}};
-var t20 struct{X float32;Y float32;Z float32};
-t21:=BufferReadF32(t5);
-t20.X=t21;
-t22:=BufferReadF32(t5);
-t20.Y=t22;
-t23:=BufferReadF32(t5);
-t20.Z=t23;
-t17.Offset=t20;
-var t24 struct{X float32;Y float32;Z float32};
-t25:=BufferReadF32(t5);
-t24.X=t25;
-t26:=BufferReadF32(t5);
-t24.Y=t26;
-t27:=BufferReadF32(t5);
-t24.Z=t27;
-t17.Scale=t24;
+t16:=[6]string{};
+for t18 := range 6 {
+t17:=BufferReadString(t5);
 t16[t18]=t17;
 }
-t8.Collision=t16;
-t28:=BufferReadString(t5);
-t8.ModelIdentifier=t28;
+t8.Textures=t16;
 t6.Value = t8;
 } else {
-t29:=BufferReadString(t5);
-t6.Value = t29;
+t19:=BufferReadString(t5);
+t6.Value = t19;
 }
 return t6;
 }

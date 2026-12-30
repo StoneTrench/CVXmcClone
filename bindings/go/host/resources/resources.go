@@ -147,11 +147,9 @@ func BufferReadString(buffer *[]byte) string {
 
 func BufferReadUsize(buffer *[]byte) uint32 { return BufferReadU32(buffer) }
 
-type BlockType struct{Name string;Color Color;IsSolid bool;Collision []Aabb;ModelIdentifier string};
+type BlockType struct{Name string;Color Color;IsSolid bool;Textures [6]string};
 
 type Color struct{R uint8;G uint8;B uint8;A uint8};
-
-type Aabb struct{Offset struct{X float32;Y float32;Z float32};Scale struct{X float32;Y float32;Z float32}};
 func RegAddBlock(t0 func(t1 context.Context, t2 api.Module, block BlockType)(namespaceid Result[string,string])) struct{ Module string; Name string; Method any } {
 return struct{ Module string; Name string; Method any }{
 Module: "resources",
@@ -163,7 +161,7 @@ buf, ok := t2.Memory().Read(t3,t4);
 if !ok {panic("failed to copy input buffer from guest")}
 *t7 = buf;
 }
-var block struct{Name string;Color Color;IsSolid bool;Collision []Aabb;ModelIdentifier string};
+var block struct{Name string;Color Color;IsSolid bool;Textures [6]string};
 t8:=BufferReadString(t7);
 block.Name=t8;
 var t9 struct{R uint8;G uint8;B uint8;A uint8};
@@ -178,43 +176,24 @@ t9.A=t13;
 block.Color=t9;
 t14:=BufferReadBool(t7);
 block.IsSolid=t14;
-t18:=BufferReadUsize(t7);
-t15:=make([]Aabb,t18);
-for t17 := range t18 {
-var t16 struct{Offset struct{X float32;Y float32;Z float32};Scale struct{X float32;Y float32;Z float32}};
-var t19 struct{X float32;Y float32;Z float32};
-t20:=BufferReadF32(t7);
-t19.X=t20;
-t21:=BufferReadF32(t7);
-t19.Y=t21;
-t22:=BufferReadF32(t7);
-t19.Z=t22;
-t16.Offset=t19;
-var t23 struct{X float32;Y float32;Z float32};
-t24:=BufferReadF32(t7);
-t23.X=t24;
-t25:=BufferReadF32(t7);
-t23.Y=t25;
-t26:=BufferReadF32(t7);
-t23.Z=t26;
-t16.Scale=t23;
+t15:=[6]string{};
+for t17 := range 6 {
+t16:=BufferReadString(t7);
 t15[t17]=t16;
 }
-block.Collision=t15;
-t27:=BufferReadString(t7);
-block.ModelIdentifier=t27;
+block.Textures=t15;
 namespaceid:=t0(t1,t2,block);
-t28:=new([]byte);
-t29:=namespaceid.Flag;
-BufferWriteBool(t28, t29);
-if t29 {
-t30:=namespaceid.Value.(string);
-BufferWriteString(t28, t30);
+t18:=new([]byte);
+t19:=namespaceid.Flag;
+BufferWriteBool(t18, t19);
+if t19 {
+t20:=namespaceid.Value.(string);
+BufferWriteString(t18, t20);
 } else {
-t31:=namespaceid.Value.(string);
-BufferWriteString(t28, t31);
+t21:=namespaceid.Value.(string);
+BufferWriteString(t18, t21);
 }
-copyBufferToGuest(t1,t2,t28,t5,t6);
+copyBufferToGuest(t1,t2,t18,t5,t6);
 },
 };
 }
@@ -249,31 +228,14 @@ t16:=t12.A;
 BufferWriteU8(t8, t16);
 t17:=t10.IsSolid;
 BufferWriteBool(t8, t17);
-t18:=t10.Collision;
-t21:=(uint32)(len(t18));
-BufferWriteUsize(t8, t21);
-for t20 := range t21 {
+t18:=t10.Textures;
+for t20 := range 6 {
 t19:=t18[t20];
-t22:=t19.Offset;
-t23:=t22.X;
-BufferWriteF32(t8, t23);
-t24:=t22.Y;
-BufferWriteF32(t8, t24);
-t25:=t22.Z;
-BufferWriteF32(t8, t25);
-t26:=t19.Scale;
-t27:=t26.X;
-BufferWriteF32(t8, t27);
-t28:=t26.Y;
-BufferWriteF32(t8, t28);
-t29:=t26.Z;
-BufferWriteF32(t8, t29);
+BufferWriteString(t8, t19);
 }
-t30:=t10.ModelIdentifier;
-BufferWriteString(t8, t30);
 } else {
-t31:=block.Value.(string);
-BufferWriteString(t8, t31);
+t21:=block.Value.(string);
+BufferWriteString(t8, t21);
 }
 copyBufferToGuest(t1,t2,t8,t5,t6);
 },
