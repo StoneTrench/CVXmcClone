@@ -34,9 +34,10 @@ func load_api(fsys fs.FS, ctx context.Context, RT wazero.Runtime, mods_coll *Mod
 			slog.Error(fmt.Sprintf("(Module) (%s) %s", m.Name(), msg))
 		}),
 		lib_resources.RegAddBlock(func(_ context.Context, m api.Module, block lib_resources.BlockType) abi.Result[string, string] {
-			namespaceid, err := RegistryBlocks.Register(m.Name(), block.Name, gametypes.BlockType{
+			namespaceid, _, err := RegistryBlocks.Register(m.Name(), block.Name, gametypes.BlockType{
 				Color:   color.RGBA(block.Color),
 				IsSolid: block.IsSolid,
+				Textures: block.Textures,
 			})
 
 			if err != nil {
@@ -46,7 +47,7 @@ func load_api(fsys fs.FS, ctx context.Context, RT wazero.Runtime, mods_coll *Mod
 			return abi.Ok[string](namespaceid)
 		}),
 		lib_resources.RegGetBlock(func(_ context.Context, m api.Module, namespaceid string) abi.Result[lib_resources.BlockType, string] {
-			b, err := RegistryBlocks.GetByIdentifier(namespaceid)
+			b, err := RegistryBlocks.GetByIdent(namespaceid)
 			wblock := lib_resources.BlockType{}
 			if err != nil {
 				return abi.Err[lib_resources.BlockType](err.Error())
