@@ -37,7 +37,6 @@ I will still have:
 
 func GenerateChunk(ctx context.Context, wrkr_id uint, gen *Generator, chunk_pos Vec3[int32], chunk *world.Chunk) error {
 	noise := gen.HeightmapNoise
-
 	offset := CastVec3[int](ChunkToWorld(chunk_pos))
 
 	for x := range CHUNK_SIZE_X {
@@ -45,22 +44,22 @@ func GenerateChunk(ctx context.Context, wrkr_id uint, gen *Generator, chunk_pos 
 			dx := x + offset.X
 			dz := z + offset.Z
 
-			height := int(noise.Noise2D(dx, dz)*10) + 20
+			height := int(noise.Noise2D(dx, dz) * 10)
 			for y := range CHUNK_SIZE_Y {
 				dy := y + offset.Y
 
 				pos := CastVec3[int32](InitVec3(x, y, z))
 
 				if height > dy {
-					chunk.SetBlock(pos, 2) // stone
+					chunk.SetBlock(pos, "me.stonetrench.core:stone") // stone
+				} else if height > (dy - 1) {
+					chunk.SetBlock(pos, "me.stonetrench.core:dirt") // stone
 				} else {
-					chunk.SetBlock(pos, 1) // air
+					chunk.SetBlock(pos, "me.stonetrench.core:air") // air
 				}
 			}
 		}
 	}
 
-	gen.SignalDone.Emit(chunk_pos)
-
-	return nil
+	return gen.SignalDone.Emit(chunk_pos)
 }

@@ -19,20 +19,22 @@ type Generator struct {
 	SignalError    events.Signal[error]
 }
 
-func NewGenerator(ctx context.Context, level *world.Level, seed int, wrkr_count uint, on_error func(error)) (*Generator, error) {
+func NewGenerator(ctx context.Context, level *world.Level, seed int, wrkr_count, queue_size uint) (*Generator, error) {
 	g := new(Generator)
-	g.Pool = workers.NewPool(ctx, wrkr_count, 0)
+	g.Pool = workers.NewPool(ctx, wrkr_count, queue_size)
 	g.Pool.SignalError.Link(&g.SignalError)
 	g.Level = level
 	g.HeightmapNoise = fastnoise.New[float32]()
 	g.HeightmapNoise.Seed = seed
-	g.HeightmapNoise.Octaves = 4
+	g.HeightmapNoise.Octaves = 6
+	g.HeightmapNoise.Frequency = 0.008
+	g.HeightmapNoise.Lacunarity = 2.0
+	g.HeightmapNoise.Gain = 0.5
 
 	return g, nil
 }
 func (g *Generator) Close(ctx context.Context) error {
-	g.Pool.CloseImmediate()
-	return nil
+	return g.Pool.Close()
 }
 func (g *Generator) Submit(chunk_pos Vec3[int32]) error {
 	return g.Pool.Submit(func(ctx context.Context, worker uint) error {
