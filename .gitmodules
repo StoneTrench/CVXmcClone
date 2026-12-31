@@ -1,3 +1,6 @@
 [submodule "Raylib-Go-Wasm"]
 	path = Raylib-Go-Wasm
 	url = https://github.com/BrownNPC/Raylib-Go-Wasm
+[submodule "CovarexEngine"]
+	path = CovarexEngine
+	url = https://github.com/StoneTrench/CovarexEngine
