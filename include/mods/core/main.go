@@ -48,7 +48,6 @@ func init() {
 	if err.IsSome() {
 		env.LogError(err.Value)
 	}
-	RegBlock("air", 255, 0, 255, 255, false)
 	RegBlock("stone", 128, 128, 128, 255, true)
 	RegBlock("dirt", 255, 128, 128, 255, true)
 	RegBlock("grass", 128, 255, 128, 255, true)

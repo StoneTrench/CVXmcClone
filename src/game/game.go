@@ -35,8 +35,8 @@ func Init(fsys fs.FS, log *slog.Logger) error {
 	if err != nil {
 		log.Error(err.Error())
 	}
-	_, _, err = RegistryBlocks.Register("engine", "unknown", gametypes.BlockType{
-		IsSolid: true,
+	_, _, err = RegistryBlocks.Register("engine", "empty", gametypes.BlockType{
+		IsSolid: false,
 		Color:   color.RGBA{248, 0, 248, 255},
 	})
 	if err != nil {
