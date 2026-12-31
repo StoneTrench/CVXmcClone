@@ -6,6 +6,7 @@ import (
 
 	"github.com/StoneTrench/CVXmcClone/src/client"
 	clog "github.com/StoneTrench/CovarexEngine/engine/core/log"
+	"github.com/StoneTrench/CovarexEngine/engine/platform"
 	"github.com/StoneTrench/CovarexEngine/engine/platform/wfs"
 
 	"net/http"
@@ -37,6 +38,7 @@ func main() {
 		}
 	}()
 
+	log.Info(platform.GetApplicationLabel())
 	err = client.Init(fsys, log.WithGroup("Client"))
 	if err != nil {
 		log.Error(err.Error())

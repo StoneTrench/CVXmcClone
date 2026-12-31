@@ -49,13 +49,13 @@ func raylib_trace_log_callback(level int, msg string) {
 }
 
 func Init(fsys fs.FS, log *slog.Logger) error {
-	err := game.Init(fsys, log.With("source", "Game"))
+	err := game.Init(fsys, log.WithGroup("Game"))
 	if err != nil {
 		return err
 	}
 	defer game.Close()
 
-	rlLogger = log.With("source", "Raylib")
+	rlLogger = log.WithGroup("Raylib")
 
 	game.ChunkGen.SignalDone.Subscribe(func(chunk_pos vec.Vec3[int32]) error {
 		return game.ChunkGen.Pool.SubmitOrInline(0, func(ctx context.Context, worker uint) error {

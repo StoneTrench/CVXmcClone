@@ -23,8 +23,8 @@ func (m *ModCollection) Init() *ModCollection {
 	return m
 }
 
-func LoadModHeaders(fsys fs.FS) (*ModCollection, error) {
-	slog.Info("Loading mod headers")
+func LoadModHeaders(fsys fs.FS, log *slog.Logger) (*ModCollection, error) {
+	log.Info("Loading mod headers")
 
 	coll := new(ModCollection).Init()
 
@@ -57,14 +57,14 @@ func LoadModHeaders(fsys fs.FS) (*ModCollection, error) {
 	for _, is := range issues {
 		switch is.Severity {
 		case modding.IssueSeverityInfo:
-			slog.Info(is.Error())
+			log.Info(is.Error())
 		case modding.IssueSeverityWarning:
-			slog.Warn(is.Error())
+			log.Warn(is.Error())
 		case modding.IssueSeverityError:
-			slog.Error(is.Error())
+			log.Error(is.Error())
 		}
 	}
-	slog.Info("Loaded mod headers")
+	log.Info("Loaded mod headers")
 
 	return coll, nil
 }

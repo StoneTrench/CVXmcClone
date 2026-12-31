@@ -11,7 +11,6 @@ import (
 	"github.com/StoneTrench/CVXmcClone/src/game/gametypes"
 	"github.com/StoneTrench/CVXmcClone/src/game/generation"
 	"github.com/StoneTrench/CVXmcClone/src/game/world"
-	"github.com/StoneTrench/CovarexEngine/engine/platform"
 	"github.com/tetratelabs/wazero"
 )
 
@@ -21,9 +20,7 @@ var CTX context.Context
 var WazRuntime wazero.Runtime
 
 func Init(fsys fs.FS, log *slog.Logger) error {
-	log.Info(platform.GetApplicationLabel())
-
-	coll, err := LoadModHeaders(fsys)
+	coll, err := LoadModHeaders(fsys, log.WithGroup("Mods"))
 	if err != nil {
 		log.Error(err.Error())
 		return err
