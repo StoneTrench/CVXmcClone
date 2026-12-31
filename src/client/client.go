@@ -87,6 +87,7 @@ func Init(fsys fs.FS, log *slog.Logger) error {
 
 	rl.SetTraceLogCallback(raylib_trace_log_callback)
 	rl.InitWindow(800, 600, platform.GetApplicationLabel())
+	rl.SetExitKey(rl.KeyNull)
 	rl.SetWindowState(rl.FlagWindowResizable)
 	defer rl.CloseWindow()
 
