@@ -55,7 +55,7 @@ func GenerateChunk(ctx context.Context, wrkr_id uint, gen *Generator, chunk_pos 
 				} else if height > (dy - 1) {
 					chunk.SetBlock(pos, "me.stonetrench.core:dirt") // stone
 				} else {
-					chunk.SetBlock(pos, "me.stonetrench.core:air") // air
+					chunk.SetBlock(pos, "engine:empty") // air
 				}
 			}
 		}

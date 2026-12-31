@@ -92,7 +92,7 @@ func meshingJob(level *world.Level, chunk_pos Vec3[int32]) (rl.Mesh, error) {
 
 	chunk_world_pos := ChunkToWorld(chunk_pos)
 
-	chunk := level.GetChunk(chunk_pos)
+	chunk := level.GetChunk(chunk_pos, false)
 	if chunk == nil {
 		return mesh, fmt.Errorf("no chunk returned")
 	}

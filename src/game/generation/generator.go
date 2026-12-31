@@ -38,6 +38,6 @@ func (g *Generator) Close(ctx context.Context) error {
 }
 func (g *Generator) Submit(chunk_pos Vec3[int32]) error {
 	return g.Pool.Submit(func(ctx context.Context, worker uint) error {
-		return GenerateChunk(ctx, worker, g, chunk_pos, g.Level.GetOrCreateChunk(chunk_pos))
+		return GenerateChunk(ctx, worker, g, chunk_pos, g.Level.GetChunk(chunk_pos, true))
 	})
 }

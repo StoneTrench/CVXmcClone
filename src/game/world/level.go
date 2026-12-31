@@ -24,45 +24,36 @@ func NewLevel() *Level {
 	}
 }
 
-func (l *Level) GetChunk(chunk_pos Vec3[int32]) *Chunk {
-	l.mu.RLock()
-	defer l.mu.RUnlock()
+func (l *Level) GetChunk(chunk_pos Vec3[int32], create bool) *Chunk {
+	if create {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+	} else {
+		l.mu.RLock()
+		defer l.mu.RUnlock()
+	}
 
 	if chunk, exists := l.chunks[chunk_pos]; exists {
 		return chunk
 	}
 
-	return nil
-}
-func (l *Level) GetOrCreateChunk(chunk_pos Vec3[int32]) *Chunk {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if chunk, exists := l.chunks[chunk_pos]; exists {
-		return chunk
+	if !create {
+		return nil
 	}
 
 	chunk := NewChunk()
 	l.chunks[chunk_pos] = chunk
-
 	return chunk
 }
-func (l *Level) SetChunk(chunk_pos Vec3[int32], chunk *Chunk) {
-	chunk_copy := *chunk
-	l.SetChunkDirectly(chunk_pos, &chunk_copy)
-}
-func (l *Level) SetChunkDirectly(chunk_pos Vec3[int32], chunk *Chunk) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.chunks[chunk_pos] = chunk
-}
+
 func (l *Level) DeleteChunk(chunk_pos Vec3[int32]) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	delete(l.chunks, chunk_pos)
 }
 
-func (l *Level) SetBlock(level_pos Vec3[int32], ident string) error {
-	chunk := l.GetChunk(WorldToChunk(level_pos))
+func (l *Level) SetBlock(level_pos Vec3[int32], create bool, ident string) error {
+	chunk := l.GetChunk(WorldToChunk(level_pos), create)
 	if chunk == nil {
 		return fmt.Errorf("outside the bounds of the level")
 	}
@@ -70,7 +61,7 @@ func (l *Level) SetBlock(level_pos Vec3[int32], ident string) error {
 	return chunk.SetBlock(WorldToLocal(level_pos), ident)
 }
 func (l *Level) GetBlock(level_pos Vec3[int32]) (string, error) {
-	chunk := l.GetChunk(WorldToChunk(level_pos))
+	chunk := l.GetChunk(WorldToChunk(level_pos), false)
 	if chunk == nil {
 		return "", fmt.Errorf("outside the bounds of the level")
 	}
