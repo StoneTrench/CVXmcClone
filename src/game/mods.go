@@ -69,7 +69,8 @@ func LoadModHeaders(fsys fs.FS) (*ModCollection, error) {
 	return coll, nil
 }
 func LoadModWASM(fsys fs.FS, coll *ModCollection, ctx context.Context, RT wazero.Runtime) error {
-	for i, fldr := range coll.Folders {
+	for i, head := range coll.Pairs() {
+		fldr := coll.Folders[i]
 		wasm_path := path.Join(fldr, "main.wasm")
 		data, err := fs.ReadFile(fsys, wasm_path)
 		if err != nil {
@@ -83,7 +84,7 @@ func LoadModWASM(fsys fs.FS, coll *ModCollection, ctx context.Context, RT wazero
 
 		cnf := wazero.NewModuleConfig().
 			WithStartFunctions("_initialize"). // this has to be called here manually for some reason
-			WithName(coll.Headers[i].ModuleId)
+			WithName(head.ModuleId)
 
 		inst, err := RT.InstantiateModule(ctx, comp, cnf)
 		if err != nil {
