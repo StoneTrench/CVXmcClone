@@ -4,7 +4,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 
 	env "github.com/StoneTrench/CVXmcClone/bindings/go/guest/env"
 	eb "github.com/StoneTrench/CVXmcClone/bindings/go/guest/resources"
@@ -37,7 +36,8 @@ func RegBlock(name string, r, g, b, a uint8, sld bool) {
 	if err != nil {
 		env.LogError(err.Error())
 	} else {
-		env.LogInfo(fmt.Sprintf("Registered block: %s", res))
+		_ = res
+		// env.LogInfo(fmt.Sprintf("Registered block: %s", res))
 	}
 }
 

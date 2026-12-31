@@ -1,4 +1,4 @@
 {
-	"name": "Core",
+	"me.stonetrench.core": "Core",
 	"description": "The primary content of this game."
 }
